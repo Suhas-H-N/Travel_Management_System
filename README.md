@@ -1,269 +1,333 @@
-# ✈️ Travel Management System (TMS)
-### Final Year Project — B.Tech Computer Science & Engineering
+# Travel Management System
 
-> A full-stack web application for seamless travel planning, booking, and administration built with the MERN stack.
+A full-stack travel booking and administration platform built with React and Node.js. It provides package discovery, transport and hotel search, booking management, Razorpay payments, authentication, and an admin analytics dashboard.
 
----
+## Features
 
-## 📋 Table of Contents
-- [Overview](#overview)
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [System Architecture](#system-architecture)
-- [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
-- [API Documentation](#api-documentation)
-- [Test Credentials](#test-credentials)
-- [Team](#team)
+### Travelers
+- Register, log in, log out, refresh sessions, and recover passwords
+- Search flights, trains, buses, hotels, and travel packages
+- View popular destinations and curated featured packages
+- Create bookings and track their status
+- Cancel existing bookings
+- Initiate and verify Razorpay payments
+- View and manage user profiles
+- Submit and read reviews
 
----
+### Administrators
+- Monitor booking, revenue, and platform analytics
+- View all users and bookings
+- Update user roles
+- Generate revenue reports
+- Create, update, and deactivate travel packages
+- Manage transport and hotel inventory
 
-## 🌟 Overview
-The Travel Management System (TMS) is a comprehensive web platform that enables users to search, compare, and book flights, trains, buses, and hotels from a single unified interface. It includes an admin dashboard for analytics and management, dynamic pricing engine, AI-based recommendations, and secure payment processing via Razorpay.
+### Platform
+- JWT-based authentication with access and refresh tokens
+- Role-based authorization for users, agents, and administrators
+- Password hashing with bcrypt
+- Protected REST API routes
+- MongoDB data models with Mongoose
+- Google OAuth support
+- Cloudinary integration for media storage
+- PDF and QR code support
+- Helmet, CORS, compression, request logging, and rate limiting
 
----
+## Technology Stack
 
-## ✅ Features
+| Area | Technologies |
+|---|---|
+| Frontend | React 18, React Router, Redux Toolkit, Material UI, React Query, Axios, Formik, Yup, Recharts |
+| Backend | Node.js, Express 4 |
+| Database | MongoDB, Mongoose |
+| Authentication | JSON Web Tokens, bcryptjs, Passport Google OAuth |
+| Payments | Razorpay |
+| Media | Cloudinary, Multer |
+| Communications | Nodemailer, SendGrid SMTP |
+| Documents | PDFMake, QRCode |
+| Testing | Jest, Supertest |
+| Development | Nodemon, Create React App |
 
-### User Features
-- 🔐 Secure registration, login, and Google OAuth
-- ✈️ Search and book flights, trains, and buses
-- 🏨 Hotel search with room selection and booking
-- 🎒 Browse and book curated travel packages
-- 💳 Secure payment via Razorpay (UPI, Cards, Net Banking)
-- 📄 E-ticket generation with QR code
-- 📋 Booking history, cancellation, and refund tracking
-- 👤 Profile management and preferences
+## Project Structure
 
-### Admin Features
-- 📊 Revenue and booking analytics dashboard
-- 📦 Package creation and management
-- 👥 User management with role assignment
-- 📈 Revenue reports (daily/weekly/monthly)
-- 🔧 Transport and hotel inventory management
-
-### Technical Features
-- 🔄 JWT authentication with refresh token rotation
-- ⚡ Dynamic pricing engine (demand + seasonality)
-- 🤖 Collaborative filtering recommendation engine
-- 📧 Email notifications via SendGrid
-- 🔒 OWASP Top-10 security compliance
-- 📱 Fully responsive Material UI design
-
----
-
-## 🛠️ Tech Stack
-
-| Layer | Technology |
-|-------|------------|
-| Frontend | React.js 18, Redux Toolkit, Material-UI v5, React Query |
-| Backend | Node.js, Express.js 4 |
-| Database | MongoDB Atlas (Mongoose ODM) |
-| Authentication | JWT (access + refresh tokens), bcrypt, Passport.js |
-| Payments | Razorpay Payment Gateway |
-| Email | Nodemailer + SendGrid SMTP |
-| File Storage | Cloudinary |
-| PDF Generation | pdfmake + qrcode |
-| Testing | Jest, Supertest, Cypress |
-| Dev Tools | nodemon, ESLint, Prettier |
-
----
-
-## 🏗️ System Architecture
-
-```
-┌─────────────────────────────────────────────────────────┐
-│                    CLIENT (React SPA)                    │
-│   Redux Toolkit + React Query + Material UI + Formik    │
-└──────────────────────┬──────────────────────────────────┘
-                       │ HTTPS / REST API
-┌──────────────────────▼──────────────────────────────────┐
-│              API GATEWAY (Express.js)                   │
-│   Helmet + CORS + Rate Limiter + JWT Middleware         │
-├──────────────────────────────────────────────────────────┤
-│              BUSINESS LOGIC LAYER                        │
-│   AuthService | BookingService | PaymentService         │
-│   PricingEngine | RecommendationEngine | PDFService     │
-├──────────────────────────────────────────────────────────┤
-│              DATA ACCESS LAYER (Mongoose)                │
-│   User | Booking | Transport | Hotel | Package          │
-│   Payment | Review models                               │
-├──────────────────────────────────────────────────────────┤
-│              DATABASE (MongoDB Atlas)                    │
-│   Replica Set | Indexes | TTL | Field Encryption        │
-└──────────────────────────────────────────────────────────┘
-         │                    │               │
-   ┌─────▼──────┐    ┌───────▼──────┐  ┌────▼──────┐
-   │  Razorpay  │    │   SendGrid   │  │Cloudinary │
-   │  Gateway   │    │    SMTP      │  │  Storage  │
-   └────────────┘    └──────────────┘  └───────────┘
-```
-
----
-
-## 📁 Project Structure
-
-```
-tms-project/
+```text
+Travel_Management_System/
 ├── backend/
-│   ├── config/         # DB configuration
-│   ├── controllers/    # Route handlers (auth, booking, payment, search, admin)
-│   ├── middleware/     # JWT auth, rate limiting
-│   ├── models/         # Mongoose schemas (User, Booking, Transport, Hotel, Package, Payment, Review)
-│   ├── routes/         # Express routers
-│   ├── services/       # Business logic (pricing, email, PDF, recommendation)
-│   ├── tests/          # Jest unit + integration tests
-│   ├── utils/          # Seeder script
+│   ├── config/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── services/
+│   ├── tests/
+│   ├── utils/
 │   ├── .env.example
 │   ├── package.json
-│   └── server.js       # Entry point
-│
+│   └── server.js
 ├── frontend/
+│   ├── public/
 │   ├── src/
-│   │   ├── components/ # Reusable UI (Navbar, Footer)
-│   │   ├── features/   # Redux slices (auth, booking, search, ui)
-│   │   ├── pages/      # Route-level pages
-│   │   │   ├── admin/  # Admin Dashboard, Bookings, Users, Packages
-│   │   │   └── ...     # Home, Search, Hotel, Booking, Payment, Profile
-│   │   ├── services/   # Axios API client with interceptors
-│   │   ├── theme/      # MUI custom theme
-│   │   ├── App.js      # Routes + protected route wrappers
-│   │   └── index.js    # React entry point
+│   │   ├── components/
+│   │   ├── features/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   ├── theme/
+│   │   ├── App.js
+│   │   └── index.js
 │   ├── .env.example
 │   └── package.json
-│
-├── docs/               # Additional documentation
+├── LICENSE
 └── README.md
 ```
 
----
+## Architecture
 
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js v18.x or higher
-- npm v9.x or higher
-- MongoDB Atlas account (or local MongoDB 6.x)
-- Razorpay test account (for payment integration)
-- SendGrid account (for emails)
-
-### 1. Clone the Repository
-```bash
-git clone https://github.com/your-username/travel-management-system.git
-cd travel-management-system
+```text
+React Client
+    │
+    │ REST API requests
+    ▼
+Express Application
+    ├── Authentication and authorization middleware
+    ├── Route controllers
+    ├── Booking and payment services
+    └── Mongoose data access
+    │
+    ├── MongoDB
+    ├── Razorpay
+    ├── Google OAuth
+    ├── Cloudinary
+    └── SendGrid / Nodemailer
 ```
 
-### 2. Backend Setup
+The backend exposes an HTTP API under `/api`. The frontend communicates with it through Axios and includes protected routes for authenticated features.
+
+## Prerequisites
+
+- Node.js 18 or newer
+- npm 9 or newer
+- MongoDB instance or MongoDB Atlas cluster
+- Razorpay test credentials
+- Optional Cloudinary, Google OAuth, and SendGrid credentials
+
+## Installation
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Suhas-H-N/Travel_Management_System.git
+cd Travel_Management_System
+```
+
+### 2. Configure the backend
+
 ```bash
 cd backend
 npm install
-
-# Create environment file
 cp .env.example .env
-# Edit .env with your credentials
-
-# Seed the database with sample data
-npm run seed
-
-# Start development server
-npm run dev
-# Server runs on http://localhost:5000
 ```
 
-### 3. Frontend Setup
+Update `backend/.env` with your own values:
+
+```dotenv
+PORT=5000
+NODE_ENV=development
+MONGODB_URI=mongodb+srv://<username>:<password>@cluster.mongodb.net/tms_db
+
+JWT_ACCESS_SECRET=replace_with_a_long_random_secret
+JWT_REFRESH_SECRET=replace_with_another_long_random_secret
+JWT_ACCESS_EXPIRY=15m
+JWT_REFRESH_EXPIRY=30d
+
+RAZORPAY_KEY_ID=rzp_test_xxxxxxxxxxxx
+RAZORPAY_KEY_SECRET=your_razorpay_secret
+
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
+
+SENDGRID_API_KEY=SG.xxxxxxxxxxxx
+EMAIL_FROM=noreply@example.com
+EMAIL_FROM_NAME=Travel Management System
+
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+GOOGLE_CALLBACK_URL=http://localhost:5000/api/auth/google/callback
+FRONTEND_URL=http://localhost:3000
+```
+
+Start the backend:
+
+```bash
+npm run dev
+```
+
+The API listens on `http://localhost:5000` by default. The health endpoint is available at:
+
+```text
+GET http://localhost:5000/health
+```
+
+To populate the database with initial data:
+
+```bash
+npm run seed
+```
+
+### 3. Configure the frontend
+
+Open a second terminal:
+
 ```bash
 cd frontend
 npm install
-
-# Create environment file
 cp .env.example .env
-# Edit .env with your Razorpay key
-
-# Start development server
-npm start
-# App runs on http://localhost:3000
 ```
 
-### 4. Run Tests
+Update `frontend/.env` if needed:
+
+```dotenv
+REACT_APP_API_URL=http://localhost:5000/api
+REACT_APP_RAZORPAY_KEY_ID=rzp_test_xxxxxxxxxxxx
+REACT_APP_GOOGLE_CLIENT_ID=your_google_client_id
+```
+
+Start the frontend:
+
 ```bash
-# Backend tests
+npm start
+```
+
+Open `http://localhost:3000`.
+
+## API Overview
+
+### Authentication
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| POST | `/api/auth/register` | Public | Register a user |
+| POST | `/api/auth/login` | Public | Log in |
+| POST | `/api/auth/logout` | Protected | Log out |
+| POST | `/api/auth/refresh` | Public | Refresh an access token |
+| POST | `/api/auth/forgot-password` | Public | Request a password reset |
+
+### Search
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| GET | `/api/search/transport` | Public | Search transport options |
+| GET | `/api/search/hotels` | Public | Search hotels |
+| GET | `/api/search/packages` | Public | Search travel packages |
+| GET | `/api/search/destinations` | Public | Get popular destinations |
+
+### Bookings and Payments
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| POST | `/api/bookings` | Protected | Create a booking |
+| GET | `/api/bookings` | Protected | Get the current user's bookings |
+| GET | `/api/bookings/:id` | Protected | Get booking details |
+| PUT | `/api/bookings/:id/cancel` | Protected | Cancel a booking |
+| POST | `/api/payments/initiate` | Protected | Initiate a payment |
+| POST | `/api/payments/verify` | Protected | Verify a payment |
+| GET | `/api/payments/:id` | Protected | Get payment details |
+
+### Resources and Administration
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| GET | `/api/packages` | Public | List active packages |
+| GET | `/api/packages/featured` | Public | List featured packages |
+| GET | `/api/packages/:id` | Public | Get package details |
+| POST | `/api/packages` | Admin or agent | Create a package |
+| PUT | `/api/packages/:id` | Admin or agent | Update a package |
+| DELETE | `/api/packages/:id` | Admin | Deactivate a package |
+| GET | `/api/admin/analytics` | Admin | Get dashboard analytics |
+| GET | `/api/admin/users` | Admin | List users |
+| PUT | `/api/admin/users/:id/role` | Admin | Update a user's role |
+| GET | `/api/admin/bookings` | Admin | List all bookings |
+| GET | `/api/admin/reports/revenue` | Admin | Generate a revenue report |
+
+Additional transport, hotel, user, and review routes are mounted under `/api/transports`, `/api/hotels`, `/api/users`, and `/api/reviews`.
+
+## Testing
+
+Run the backend test suite:
+
+```bash
 cd backend
 npm test
+```
 
-# With coverage report
+Jest is configured to generate coverage reports. The test command is:
+
+```bash
 npm test -- --coverage
 ```
 
----
+To run the frontend test runner:
 
-## 🔌 API Documentation
+```bash
+cd frontend
+npm test
+```
 
-Once the server is running, visit:
-**http://localhost:5000/api/docs** — Swagger UI interactive documentation
+## Scripts
 
-### Key Endpoints
+### Backend
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| POST | `/api/auth/register` | Public | Register new user |
-| POST | `/api/auth/login` | Public | Login user |
-| POST | `/api/auth/refresh` | Cookie | Refresh access token |
-| GET | `/api/search/transport` | Public | Search flights/trains/buses |
-| GET | `/api/search/hotels` | Public | Search hotels |
-| GET | `/api/search/packages` | Public | Browse packages |
-| POST | `/api/bookings` | User | Create booking |
-| GET | `/api/bookings` | User | Get my bookings |
-| PUT | `/api/bookings/:id/cancel` | User | Cancel booking |
-| POST | `/api/payments/initiate` | User | Create Razorpay order |
-| POST | `/api/payments/verify` | User | Verify payment |
-| GET | `/api/admin/analytics` | Admin | Dashboard analytics |
-| GET | `/api/admin/users` | Admin | All users |
-| GET | `/api/admin/bookings` | Admin | All bookings |
-| GET | `/api/admin/reports/revenue` | Admin | Revenue report |
+| Command | Description |
+|---|---|
+| `npm start` | Start the API server |
+| `npm run dev` | Start with Nodemon |
+| `npm run seed` | Seed the database |
+| `npm test` | Run Jest tests with coverage |
 
----
+### Frontend
 
-## 🔑 Test Credentials
+| Command | Description |
+|---|---|
+| `npm start` | Start the React development server |
+| `npm run build` | Create a production build |
+| `npm test` | Run React tests |
 
-| Role | Email | Password |
-|------|-------|----------|
-| Admin | admin@travelms.com | Admin@1234 |
-| User | user@travelms.com | User@1234 |
+## Environment and Security
 
-> Run `npm run seed` in the backend directory to create these accounts and populate sample data.
+- Never commit `.env` files or real API secrets.
+- Use strong, separate JWT secrets for access and refresh tokens.
+- Restrict MongoDB network access and database credentials.
+- Use Razorpay test keys during development.
+- Configure CORS using `FRONTEND_URL`.
+- Review third-party OAuth callback URLs when deploying.
 
----
+## Deployment Checklist
 
-## 🧪 Testing Results
+1. Set `NODE_ENV=production` and production environment variables.
+2. Build the frontend with `npm run build`.
+3. Deploy the frontend and backend to compatible hosting services.
+4. Replace local URLs with public HTTPS URLs.
+5. Add the production MongoDB IP or network rule.
+6. Configure Razorpay, Cloudinary, email, and Google OAuth for production domains.
+7. Verify `/health`, authentication, bookings, and payment flows.
 
-| Suite | Tests | Passed | Coverage |
-|-------|-------|--------|----------|
-| AuthService | 12 | 12 | 97% |
-| BookingService | 15 | 15 | 96% |
-| PricingEngine | 16 | 16 | 98% |
-| PaymentService | 10 | 10 | 95% |
-| Search Routes | 8 | 8 | 93% |
-| **Total** | **61** | **61** | **95%** |
+## Contributing
 
----
+Contributions are welcome.
 
-## 👥 Team
+1. Fork the repository.
+2. Create a feature branch.
+3. Make focused changes with appropriate tests.
+4. Commit and push the branch.
+5. Open a pull request with a clear summary and testing details.
 
-| Name | Roll No | Contribution |
-|------|---------|--------------|
-| Rahul Sharma | 21CS001 | Backend API, Database Design, Payment Integration |
-| Priya Nair | 21CS002 | Frontend React, UI/UX Design, State Management |
-| Arjun Mehta | 21CS003 | Authentication, Security, Testing |
-| Sneha Reddy | 21CS004 | Admin Dashboard, Analytics, Seeder |
+## License
 
-**Guide:** Dr. Kavitha Subramaniam, Professor & HOD — Computer Science & Engineering
+This project is distributed under the terms of the [MIT License](LICENSE).
 
----
+## Author
 
-## 📄 License
+**Suhas H N**
 
-This project is developed for academic purposes as part of the Final Year Project for B.Tech CSE at XYZ Institute of Technology.
-
----
-
-*Built with ❤️ using the MERN Stack — MongoDB, Express.js, React.js, Node.js*
+- GitHub: [@Suhas-H-N](https://github.com/Suhas-H-N)
+- Repository: [Travel_Management_System](https://github.com/Suhas-H-N/Travel_Management_System)
