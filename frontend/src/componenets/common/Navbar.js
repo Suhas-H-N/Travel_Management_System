@@ -4,15 +4,24 @@ import { useDispatch, useSelector } from 'react-redux';
 import {
   AppBar, Toolbar, Typography, Button, IconButton, Menu, MenuItem,
   Avatar, Box, Drawer, List, ListItem, ListItemText, ListItemIcon,
-  Chip, useTheme, useMediaQuery, Divider
+  Chip, useTheme, useMediaQuery, Divider, Dialog, DialogTitle,
+  DialogContent, DialogActions, TextField, Stack, InputAdornment
 } from '@mui/material';
 import {
   FlightTakeoff, Hotel, Luggage, Menu as MenuIcon,
-  AccountCircle, BookOnline, AdminPanelSettings, Logout, Person
+  AccountCircle, BookOnline, AdminPanelSettings, Logout, Person,
+  Calculate, Add, DeleteOutline
 } from '@mui/icons-material';
 import { logoutUser } from '../../features/authSlice';
 import { showNotification } from '../../features/uiSlice';
 import TravelChatbot from './TravelChatbot';
+
+const INITIAL_EXPENSES = [
+  { id: 1, label: 'Transport', amount: '' },
+  { id: 2, label: 'Accommodation', amount: '' },
+  { id: 3, label: 'Food', amount: '' },
+  { id: 4, label: 'Activities', amount: '' },
+];
 
 export default function Navbar() {
   const { user } = useSelector(state => state.auth);
@@ -23,12 +32,22 @@ export default function Navbar() {
 
   const [anchorEl, setAnchorEl] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [budgetOpen, setBudgetOpen] = useState(false);
+  const [expenses, setExpenses] = useState(INITIAL_EXPENSES);
+  const [travelers, setTravelers] = useState(1);
+
+  const totalBudget = expenses.reduce((total, expense) => total + (Number(expense.amount) || 0), 0);
+  const perTraveler = totalBudget / Math.max(1, Number(travelers) || 1);
 
   const handleLogout = async () => {
     await dispatch(logoutUser());
     dispatch(showNotification({ type: 'success', message: 'Logged out successfully' }));
     navigate('/');
     setAnchorEl(null);
+  };
+
+  const updateExpense = (id, field, value) => {
+    setExpenses(current => current.map(expense => expense.id === id ? { ...expense, [field]: value } : expense));
   };
 
   const navLinks = [
@@ -59,6 +78,10 @@ export default function Navbar() {
                   {link.label}
                 </Button>
               ))}
+              <Button startIcon={<Calculate fontSize="small" />} onClick={() => setBudgetOpen(true)}
+                sx={{ color: 'rgba(255,255,255,0.9)', '&:hover': { color: '#F39C12', bgcolor: 'rgba(255,255,255,0.1)' } }}>
+                Trip Budget
+              </Button>
             </Box>
           )}
 
@@ -129,10 +152,77 @@ export default function Navbar() {
                   <ListItemText primary={link.label} />
                 </ListItem>
               ))}
+              <ListItem button onClick={() => { setDrawerOpen(false); setBudgetOpen(true); }}>
+                <ListItemIcon><Calculate /></ListItemIcon>
+                <ListItemText primary="Trip Budget Planner" />
+              </ListItem>
             </List>
           </Box>
         </Drawer>
       </AppBar>
+
+      <Dialog open={budgetOpen} onClose={() => setBudgetOpen(false)} fullWidth maxWidth="sm">
+        <DialogTitle sx={{ fontWeight: 800 }}>🧮 Trip Budget Planner</DialogTitle>
+        <DialogContent>
+          <Typography color="text.secondary" variant="body2" sx={{ mb: 2 }}>
+            Estimate your trip costs and see the cost per traveler.
+          </Typography>
+          <TextField
+            label="Number of travelers"
+            type="number"
+            value={travelers}
+            onChange={event => setTravelers(Math.max(1, Number(event.target.value) || 1))}
+            inputProps={{ min: 1, step: 1 }}
+            fullWidth
+            sx={{ mb: 2 }}
+          />
+          <Stack spacing={1.5}>
+            {expenses.map(expense => (
+              <Stack key={expense.id} direction={{ xs: 'column', sm: 'row' }} spacing={1} alignItems="center">
+                <TextField
+                  label="Expense"
+                  value={expense.label}
+                  onChange={event => updateExpense(expense.id, 'label', event.target.value)}
+                  fullWidth
+                />
+                <TextField
+                  label="Estimated cost"
+                  type="number"
+                  value={expense.amount}
+                  onChange={event => updateExpense(expense.id, 'amount', event.target.value)}
+                  inputProps={{ min: 0, step: 100 }}
+                  fullWidth
+                  InputProps={{ startAdornment: <InputAdornment position="start">₹</InputAdornment> }}
+                />
+                <IconButton aria-label={`Remove ${expense.label || 'expense'}`} color="error"
+                  onClick={() => setExpenses(current => current.filter(item => item.id !== expense.id))}
+                  disabled={expenses.length === 1}>
+                  <DeleteOutline />
+                </IconButton>
+              </Stack>
+            ))}
+          </Stack>
+          <Button startIcon={<Add />} sx={{ mt: 1 }} onClick={() => setExpenses(current => [
+            ...current, { id: Date.now(), label: '', amount: '' }
+          ])}>
+            Add expense
+          </Button>
+          <Box sx={{ mt: 2, p: 2, borderRadius: 2, bgcolor: '#f0f7ff' }}>
+            <Stack direction="row" justifyContent="space-between" sx={{ mb: 0.5 }}>
+              <Typography color="text.secondary">Estimated trip total</Typography>
+              <Typography fontWeight={800}>₹{totalBudget.toLocaleString('en-IN')}</Typography>
+            </Stack>
+            <Stack direction="row" justifyContent="space-between">
+              <Typography color="text.secondary">Per traveler ({travelers})</Typography>
+              <Typography color="primary.main" fontWeight={800}>₹{perTraveler.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</Typography>
+            </Stack>
+          </Box>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={() => { setExpenses(INITIAL_EXPENSES); setTravelers(1); }}>Reset</Button>
+          <Button variant="contained" onClick={() => setBudgetOpen(false)}>Done</Button>
+        </DialogActions>
+      </Dialog>
       <TravelChatbot />
     </>
   );
