@@ -9,6 +9,13 @@ const { calculateRefund } = require('../services/pricingService');
 // @desc  Create booking (provisional hold)
 // @route POST /api/bookings
 exports.createBooking = async (req, res) => {
+  if (!req.user.isVerified) {
+    return res.status(403).json({
+      success: false,
+      message: 'Please verify your email before making a booking. Check your inbox, or request a new link from your profile.',
+    });
+  }
+
   const session = await require('mongoose').startSession();
   session.startTransaction();
   try {
@@ -161,16 +168,49 @@ exports.confirmBooking = async (bookingId) => {
   ).populate('userId', 'name email').populate('itemId');
 
   if (booking) {
-    const ticketUrl = await generateETicket(booking);
-    booking.eTicketUrl = ticketUrl;
+    await generateETicket(booking); // writes the PDF to local disk
+    booking.eTicketUrl = `/bookings/${booking._id}/ticket`; // served via the authenticated download route below
     await booking.save();
 
     sendEmail({
       to: booking.userId.email,
       subject: `Booking Confirmed - ${booking.bookingRef}`,
       template: 'booking-confirmation',
-      data: { name: booking.userId.name, booking, ticketUrl }
+      data: { name: booking.userId.name, booking, ticketUrl: booking.eTicketUrl }
     }).catch(console.error);
   }
   return booking;
+};
+
+// @desc  Download the e-ticket PDF for a booking (owner or admin only —
+//        tickets contain personal/passenger data, so this is never served
+//        as a public static file)
+// @route GET /api/bookings/:id/ticket
+exports.downloadTicket = async (req, res) => {
+  try {
+    const booking = await Booking.findById(req.params.id).populate('userId', 'name email').populate('itemId');
+    if (!booking) {
+      return res.status(404).json({ success: false, message: 'Booking not found' });
+    }
+    if (booking.userId._id.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+      return res.status(403).json({ success: false, message: 'Not authorized to access this ticket' });
+    }
+    if (booking.status !== 'confirmed') {
+      return res.status(400).json({ success: false, message: 'Ticket is only available for confirmed bookings' });
+    }
+
+    const path = require('path');
+    const fs = require('fs');
+    const filePath = path.join(__dirname, '../temp', `${booking.bookingRef}.pdf`);
+
+    // Regenerate on the fly if the file isn't on disk (e.g. server restarted
+    // and the temp directory was ephemeral) rather than 404ing.
+    if (!fs.existsSync(filePath)) {
+      await generateETicket(booking);
+    }
+
+    res.download(filePath, `${booking.bookingRef}.pdf`);
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
 };
