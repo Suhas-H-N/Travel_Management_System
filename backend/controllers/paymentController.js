@@ -4,15 +4,33 @@ const Payment = require('../models/Payment');
 const Booking = require('../models/Booking');
 const { confirmBooking } = require('./bookingController');
 
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID,
-  key_secret: process.env.RAZORPAY_KEY_SECRET,
-});
+// Lazily instantiate the Razorpay client so the server can still start
+// (e.g. for local development or running other features) when payment
+// gateway credentials aren't configured yet. Endpoints that actually need
+// it will return a clear 503 instead of crashing the whole process.
+let razorpayClient = null;
+const getRazorpay = () => {
+  if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
+    return null;
+  }
+  if (!razorpayClient) {
+    razorpayClient = new Razorpay({
+      key_id: process.env.RAZORPAY_KEY_ID,
+      key_secret: process.env.RAZORPAY_KEY_SECRET,
+    });
+  }
+  return razorpayClient;
+};
 
 // @desc  Initiate payment - create Razorpay order
 // @route POST /api/payments/initiate
 exports.initiatePayment = async (req, res) => {
   try {
+    const razorpay = getRazorpay();
+    if (!razorpay) {
+      return res.status(503).json({ success: false, message: 'Payment gateway is not configured' });
+    }
+
     const { bookingId } = req.body;
     const booking = await Booking.findById(bookingId);
     if (!booking) return res.status(404).json({ success: false, message: 'Booking not found' });
@@ -61,6 +79,11 @@ exports.initiatePayment = async (req, res) => {
 // @route POST /api/payments/verify
 exports.verifyPayment = async (req, res) => {
   try {
+    const razorpay = getRazorpay();
+    if (!razorpay) {
+      return res.status(503).json({ success: false, message: 'Payment gateway is not configured' });
+    }
+
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature, bookingId } = req.body;
 
     // Verify HMAC-SHA256 signature
