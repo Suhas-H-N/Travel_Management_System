@@ -17,8 +17,8 @@ const userSchema = new mongoose.Schema({
     smsNotifications: { type: Boolean, default: false },
   },
   loyaltyPoints: { type: Number, default: 0 },
-  verificationToken: { type: String, select: false },
-  resetPasswordToken: { type: String, select: false },
+  verificationToken: { type: String, select: false, index: true },
+  resetPasswordToken: { type: String, select: false, index: true },
   resetPasswordExpire: { type: Date, select: false },
 }, { timestamps: true });
 
